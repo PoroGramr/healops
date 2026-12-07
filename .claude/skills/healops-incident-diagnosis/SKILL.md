@@ -53,6 +53,8 @@ Choose exactly one:
   user before calling `request_restart_approval`, then call it with a factual reason
   (≥10 chars: symptom, duration, evidence). Report that an **administrator must still approve
   it in the dashboard** and that `restart_executed` is false. Never claim a restart happened.
+- If `get_incident` shows `code_patch` with a PR URL, mention it: the fix awaits human review
+  and merge; HealOps does not merge or deploy it.
 - **Escalate to a human / code fix** — recurring crash, config or dependency error, or a restart
   already failed (`verification_failed`, `circuit_open`, incident `failed`). Do not request
   another restart.

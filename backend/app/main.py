@@ -7,6 +7,9 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.agent import router as agent_router
+from app.autopatch import admin_router as patch_admin_router
+from app.autopatch import maybe_auto_patch, patch_for, serialize_patch
+from app.autopatch import patcher_router
 from app.common import OPEN, event, require, stale
 from app.db import get_session
 from app.models import (
@@ -54,16 +57,21 @@ async def lifespan(app: FastAPI):
         raise RuntimeError("Set distinct HEALOPS_API_TOKEN and HEALOPS_WORKER_TOKEN")
     if settings.healops_api_token == settings.healops_worker_token:
         raise RuntimeError("Admin and worker credentials must differ")
-    if settings.healops_agent_token and settings.healops_agent_token in {
-        settings.healops_api_token,
-        settings.healops_worker_token,
-    }:
-        raise RuntimeError("Agent credential must differ from admin and worker credentials")
+    optional = [settings.healops_agent_token, settings.healops_patcher_token]
+    configured = [settings.healops_api_token, settings.healops_worker_token] + [
+        t for t in optional if t
+    ]
+    if len(configured) != len(set(configured)):
+        if settings.healops_agent_token in configured[:2]:
+            raise RuntimeError("Agent credential must differ from admin and worker credentials")
+        raise RuntimeError("Admin, worker, agent and patcher credentials must all differ")
     yield
 
 
 app = FastAPI(title="HealOps API", lifespan=lifespan)
 app.include_router(agent_router)
+app.include_router(patch_admin_router)
+app.include_router(patcher_router)
 
 
 def maybe_auto_approve(db: Session, incident: Incident, container: Container):
@@ -139,6 +147,7 @@ def serialize_incident(db: Session, incident: Incident):
         }
         if plan
         else None,
+        "patch": serialize_patch(patch_for(db, incident.id)),
         "events": [
             {"kind": e.kind, "detail": e.detail, "created_at": e.created_at} for e in events
         ],
@@ -240,6 +249,7 @@ def observe(data: Observation, db: Session = Depends(get_session)):
             )
         db.flush()
         maybe_auto_approve(db, incident, container)
+        maybe_auto_patch(db, incident)
         db.commit()
         return {"incident_id": incident.id, "created": True}
     if (
@@ -328,6 +338,9 @@ def public_settings():
             settings.llm_base_url and settings.llm_model and settings.llm_api_key
         ),
         "github_connected": False,
+        "auto_patch": settings.healops_auto_patch,
+        "patch_services": sorted(settings.patch_services),
+        "patch_daily_limit": settings.healops_patch_daily_limit,
         "mode": "bounded policy restart"
         if settings.healops_auto_restart and settings.auto_approve_names
         else "manual approval or read-only",

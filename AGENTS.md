@@ -1,6 +1,6 @@
 # HealOps agent guide
 
-This repository is an experimental Docker-only MVP. Read `README.md`, `docs/architecture.md`, and `docs/security.md` before modifying operations or claiming features are complete. Kubernetes, Codex patch proposals, PR creation, redeployment, and rollback are not implemented.
+This repository is an experimental Docker-only MVP. Read `README.md`, `docs/architecture.md`, and `docs/security.md` before modifying operations or claiming features are complete. Kubernetes, PR merge, default-branch pushes, HealOps-managed redeployment and rollback are not implemented. Incident → Codex patch → PR is opt-in and stops at a pull request (`docs/patch-proposals.md`).
 
 ## Layout
 
@@ -15,7 +15,7 @@ This repository is an experimental Docker-only MVP. Read `README.md`, `docs/arch
 - Default to read-only monitoring. Never mount Docker socket in API/frontend or expose the dashboard to the internet by default. A socket-mounted worker is still effectively host-privileged; use a disposable daemon or VM, not a production host.
 - Never give the MCP server or agent token approval, claim, execution, raw-log or Docker access. New agent tools must stay read-only or request-only and get a test in `mcp-server/tests`.
 - Act only on explicitly registered container names. Never execute model-suggested shell commands or edit running container files. Model output is advisory; deterministic code selects structured actions.
-- A restart requires both `HEALOPS_AUTO_RESTART=true` and an administrator-approved plan. Do not bypass either gate. Do not add a deploy/PR action without explicit remote-change approval, isolated worktree/tests, and authorization checks.
+- A restart requires both `HEALOPS_AUTO_RESTART=true` and an administrator-approved plan. Do not bypass either gate. Do not add a deploy, merge or default-branch push action. The incident PR path must keep its gates: isolated worktree and networkless tests, file allowlist, stack-trace evidence, dedup/daily limit and the separate patcher token.
 - Do not commit `.env`, keys, tokens, runtime databases, build artifacts or logs. Do not print credentials in tests or tool output. Treat application logs sent to an LLM as potentially sensitive.
 - Keep README and roadmap truthful: a schema/table or UI placeholder does not make deployment, rollback, or Kubernetes functional.
 

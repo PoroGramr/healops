@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.autopatch import patch_for
 from app.common import OPEN, event, require, stale
 from app.db import get_session
 from app.models import (
@@ -204,6 +205,9 @@ def incident_detail(incident_id: int, db: Session = Depends(get_session)):
         if diagnosis
         else None,
         "approval_requested": any(e.kind == REQUEST_EVENT for e in events),
+        "code_patch": {"status": job.status, "pr_url": job.pr_url, "files": job.files or []}
+        if (job := patch_for(db, incident.id))
+        else None,
         "timeline": [
             {"at": _iso(e.created_at), "kind": e.kind, "detail": _clean(e.detail)} for e in events
         ],

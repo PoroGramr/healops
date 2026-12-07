@@ -1,0 +1,14 @@
+{
+  "healops-broken-app": {
+    "repository": "/absolute/path/to/clean/checkout",
+    "github_repo": "owner/repository",
+    "allowed_files": ["app.py", "tests/test_app.py"],
+    "test_image": "sha256:<pinned local test image id>",
+    "test_command": ["python", "-m", "pytest", "-q"],
+    "codex_image": "sha256:<pinned local patch-runner image id>",
+    "codex_auth": "/absolute/path/to/dedicated/codex/auth.json",
+    "timeout": 300,
+    "stage_pw3": false,
+    "publish": false
+  }
+}

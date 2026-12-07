@@ -15,7 +15,9 @@ Docker 컨테이너 장애를 감시하고 원인을 분석해 **관리자 승�
 - Alembic 스키마, 장애 재현용 예제, Python/프론트엔드 테스트, CI
 - AI 어시스턴트용 읽기 위주 [MCP 서버와 운영 스킬](docs/mcp.md): 별도 에이전트 토큰으로 서비스 상태·장애·민감정보 제거 근거 조회와 재시작 승인 *요청*만 허용 (Docker 소켓·셸·승인 권한 없음)
 
-HealOps 내부의 무인 코드 수정·실제 복구 PR 발행/병합·운영 배포·DB 롤백·Kubernetes는 **아직 동작하지 않습니다**. [Codex 작업 트리 어댑터](docs/patch-proposals.md)는 분리된 PW3 복제본의 실패하는 Java 테스트를 고치고 격리 테스트와 스테이징 배포를 통과했지만, 운영 장애에는 연결하지 않았습니다. PW3의 별도 Actions 배포 스크립트는 이미지·환경·Compose 설정의 실패 시 복원을 갖췄습니다. [로드맵](docs/roadmap.md).
+- 선택 기능 [장애 → 코드 수정 → 격리 테스트 → PR](docs/patch-proposals.md): 등록된 서비스에서 스택 트레이스가 있는 장애가 나면 작업이 큐에 들어가고, 호스트의 별도 `healops-patcher`가 격리 컨테이너에서 Codex로 수정하고 네트워크 없이 테스트한 뒤 PR을 엽니다. 머지·배포는 하지 않습니다. 가짜 Docker/Codex/GitHub로 전 구간 테스트했으며 **실제 Codex·실제 저장소로는 아직 실행하지 않았습니다**.
+
+HealOps 내부의 PR 병합·기본 브랜치 직접 푸시·운영 배포·DB 롤백·Kubernetes는 **아직 동작하지 않습니다**. [Codex 작업 트리 어댑터](docs/patch-proposals.md)는 분리된 PW3 복제본의 실패하는 Java 테스트를 고치고 격리 테스트와 스테이징 배포를 통과했습니다. 위의 장애 연결 기능으로 실행할 수 있지만 기본값은 꺼져 있고, PW3 운영은 로그를 수집하지 않아 현재 PW3 장애로는 패치가 시작되지 않습니다. PW3의 별도 Actions 배포 스크립트는 이미지·환경·Compose 설정의 실패 시 복원을 갖췄습니다. [로드맵](docs/roadmap.md).
 
 PW3 운영 데이터와 분리된 MySQL·MinIO [스테이징 및 이미지 롤백 검증](docs/pw3-staging.md)은 운영 자동 배포와 별개입니다.
 

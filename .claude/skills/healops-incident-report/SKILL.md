@@ -29,6 +29,9 @@ else as unknown. Never invent times, user impact numbers or actions.
 | `verified` / `verification_failed` | post-restart health check result |
 | `recovered` / `superseded` | became healthy without a HealOps restart / replaced by a healthy container |
 | `circuit_open` / `execution_timeout` | safety limit stopped further action |
+| `patch_queued` / `patch_started` | code fix job queued / taken by the patcher |
+| `patch_pr_opened` / `patch_validated` / `patch_failed` | PR opened (link in `code_patch`) / tests passed but not published / no patch |
+| `patch_skipped` / `patch_cancelled` | gate refused a code fix (reason in detail) / admin cancelled |
 
 Time to detect is unknown unless the user supplies the real onset. Time to recover is from
 `detected` to `verified`, `recovered` or `superseded`.

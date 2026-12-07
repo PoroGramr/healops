@@ -47,6 +47,33 @@ describe('dashboard',()=>{
   expect(screen.getByText('로컬 컨트롤 플레인에 연결')).toBeTruthy()
   expect(screen.getByPlaceholderText('관리자 토큰')).toBeTruthy()
  })
+ it('shows the code fix PR for an incident and only links GitHub pull requests',async()=>{
+  sessionStorage.setItem('healops-token','test-only');localStorage.setItem('healops-lang','ko')
+  const base={container_id:'c1',status:'proposed',created_at:'2026-12-07T00:00:00',logs:'',events:[]}
+  const incidents=[
+   {...base,id:1,container_name:'healops-broken-app',patch:{id:4,status:'pr_opened',trigger:'auto',branch:'healops/incident-1',pr_url:'https://github.com/o/r/pull/9',files:['app.py'],error:'',diff:'+return a / b if b else 0.0',test_output:'3 passed'}},
+   {...base,id:2,container_name:'healops-broken-app',patch:{id:5,status:'pr_opened',trigger:'auto',branch:'',pr_url:'javascript:alert(1)',files:[],error:''}},
+   {...base,id:3,container_name:'healops-broken-app',patch:null},
+  ]
+  const fetchMock=vi.fn(async (path:string,init?:RequestInit)=>({ok:true,json:async()=>{
+   if(path.endsWith('/dashboard'))return {total:1,healthy:0,unhealthy:1,monitor_online:true,open_incidents:3,recovered:0,failed:0}
+   if(path.endsWith('/settings'))return {managed_containers:['healops-broken-app'],auto_restart:false,restart_limit:2,llm_configured:false,github_connected:false,mode:'manual',auto_patch:true,patch_services:['healops-broken-app'],patch_daily_limit:3}
+   if(path.endsWith('/incidents'))return incidents
+   return {}
+  }}))
+  vi.stubGlobal('fetch',fetchMock);vi.stubGlobal('confirm',()=>true)
+  render(<App/>)
+  fireEvent.click(await screen.findByRole('button',{name:/장애/}))
+  fireEvent.click(await screen.findByText('#1 · healops-broken-app'))
+  expect(screen.getByText('PR 생성됨')).toBeTruthy()
+  expect(screen.getByRole('link',{name:'PR 열기 ↗'}).getAttribute('href')).toBe('https://github.com/o/r/pull/9')
+  expect(screen.getByText('+return a / b if b else 0.0')).toBeTruthy()
+  fireEvent.click(screen.getByText('#2 · healops-broken-app'))
+  expect(screen.queryByRole('link',{name:'PR 열기 ↗'})).toBeNull()
+  fireEvent.click(screen.getByText('#3 · healops-broken-app'))
+  fireEvent.click(screen.getByRole('button',{name:'코드 수정 요청'}))
+  await vi.waitFor(()=>expect(fetchMock.mock.calls.some(([path,init])=>path==='/api/incidents/3/patch'&&init?.method==='POST')).toBe(true))
+ })
  it('labels an AI agent approval request as a request, not an approval',async()=>{
   sessionStorage.setItem('healops-token','test-only')
   const incident={id:7,container_id:'c1',container_name:'pw3-app',status:'proposed',created_at:'2026-12-07T00:00:00',logs:'',diagnosis:{cause:'Docker health check is failing',evidence:[],confidence:0.5,provider:'rules'},plan:{id:3,kind:'restart',status:'proposed',attempts:0},events:[{kind:'approval_requested',detail:'agent: health check failing 3x',created_at:'2026-12-07T00:01:00'}]}

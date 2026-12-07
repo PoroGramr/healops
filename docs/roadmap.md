@@ -12,7 +12,8 @@
 - [x] Opt-in Codex worktree/allowlist/networkless test/PR adapter; real synthetic PW3 Java patch → green Gradle suite → staging image deployed (PR path locally mocked)
 - [x] Isolated PW3 MySQL/MinIO staging, networkless Gradle/Playwright candidate build, health-gated staging deployment and tested image rollback
 - [x] PW3's separate Actions deploy script backs up image/env/Compose, restores on failed health checks, and marks planned deploys as HealOps maintenance (failure path offline-tested)
-- [ ] Grounded production patch with sanitized evidence, real PR and CI review
+- [x] Incident → PatchJob → host patcher → sandboxed Codex → networkless tests → PR, with evidence/dedup/daily-limit gates (end-to-end tested with fakes)
+- [ ] Real Codex run of the wired loop and a real GitHub PR; production log capture for PW3 so its crashes carry evidence
 - [ ] HealOps-managed production artifact tracking, canary/promotion and rollback (separate PW3 deploy script already has image/env/Compose rollback, not DB rollback)
 - [ ] Kubernetes plugin implementation
 
