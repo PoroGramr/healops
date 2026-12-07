@@ -13,6 +13,7 @@ For an always-on PW3 monitor on a shared Docker host, use the separate socket-pr
 - React/Vite dark dashboard with authenticated live statistics, containers, incidents, AI findings, approval queue and runtime settings.
 - Explicit administrator approval and an **additional default-off restart switch** before the worker can claim a structured Docker restart. Basic Docker health/stability verification.
 - Alembic schema, a local broken-app demo, automated Python/React tests and GitHub Actions CI.
+- Read-mostly [MCP server and operations skills](docs/mcp.md) for AI assistants: service health, incidents, redacted evidence and an approval *request* through a separate agent token. No Docker socket, shell or approval rights.
 
 **Not operational in HealOps:** unattended incident-to-code repair, real repair PR creation/merge, production artifact promotion, database rollback, Kubernetes adapter. The [Codex adapter](docs/patch-proposals.md) fixed a deliberately failing Java test in a separate PW3 clone, passed isolated tests and deployed its candidate to staging; it is not connected to production incidents. PW3's separate Actions deployment now includes image/env/Compose rollback on failed health checks, tested offline; its failure path was not induced on production. [Roadmap](docs/roadmap.md).
 
@@ -61,9 +62,9 @@ LLM configuration is optional. Without an API key, status monitoring and rule-ba
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -e './backend[test]' -e './worker[test]'
-.venv/bin/pytest -q backend/tests worker/tests
-.venv/bin/ruff check backend/app backend/alembic worker/healops_worker examples/broken-app --select E,F
+.venv/bin/pip install -e './backend[test]' -e './worker[test]' -e './mcp-server[test]'
+.venv/bin/pytest -q backend/tests worker/tests mcp-server/tests
+.venv/bin/ruff check backend/app backend/alembic worker/healops_worker mcp-server/healops_mcp examples/broken-app --select E,F
 npm --prefix frontend ci
 npm --prefix frontend run build
 npm --prefix frontend test

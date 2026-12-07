@@ -1,4 +1,3 @@
-import hmac
 from contextlib import asynccontextmanager
 from datetime import timedelta
 
@@ -7,6 +6,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
+from app.agent import router as agent_router
+from app.common import OPEN, event, require, stale
 from app.db import get_session
 from app.models import (
     Approval,
@@ -21,15 +22,6 @@ from app.models import (
     utcnow,
 )
 from app.settings import settings
-
-OPEN = {
-    s.value for s in IncidentStatus if s not in (IncidentStatus.RESOLVED, IncidentStatus.FAILED)
-}
-
-
-def require(token: str, expected: str) -> None:
-    if not expected or not hmac.compare_digest(token, f"Bearer {expected}"):
-        raise HTTPException(401, "Invalid credentials")
 
 
 def admin(authorization: str = Header(default="")):
@@ -62,21 +54,16 @@ async def lifespan(app: FastAPI):
         raise RuntimeError("Set distinct HEALOPS_API_TOKEN and HEALOPS_WORKER_TOKEN")
     if settings.healops_api_token == settings.healops_worker_token:
         raise RuntimeError("Admin and worker credentials must differ")
+    if settings.healops_agent_token and settings.healops_agent_token in {
+        settings.healops_api_token,
+        settings.healops_worker_token,
+    }:
+        raise RuntimeError("Agent credential must differ from admin and worker credentials")
     yield
 
 
 app = FastAPI(title="HealOps API", lifespan=lifespan)
-
-
-def event(db: Session, incident: Incident, kind: str, detail: str = ""):
-    db.add(IncidentEvent(incident_id=incident.id, kind=kind, detail=detail))
-
-
-def stale(container: Container) -> bool:
-    # SQLite returns naive UTC timestamps; normalize both sides before comparing.
-    return utcnow().replace(tzinfo=None) - container.last_seen.replace(tzinfo=None) > timedelta(
-        seconds=20
-    )
+app.include_router(agent_router)
 
 
 def maybe_auto_approve(db: Session, incident: Incident, container: Container):

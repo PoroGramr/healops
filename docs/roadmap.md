@@ -6,6 +6,7 @@
 - [x] Approval-gated, default-off Docker restart and basic stability verification
 - [x] Exact-container policy auto-approval after repeated failure; isolated executor, Actuator verification, hourly circuit limit
 - [x] Backend/worker unit tests, frontend smoke test, local broken-app demo, CI
+- [x] Read-mostly MCP server (separate agent token, redacted evidence, approval request only) and diagnosis / pre-deploy / incident-report skills
 - [ ] Metrics, deployment history, external alerting and broader HTTP endpoint assertions
 - [ ] Fine-grained Docker socket authorization and durable queue/leases
 - [x] Opt-in Codex worktree/allowlist/networkless test/PR adapter; real synthetic PW3 Java patch → green Gradle suite → staging image deployed (PR path locally mocked)

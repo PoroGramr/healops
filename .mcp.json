@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "healops": {
+      "type": "stdio",
+      "command": ".venv/bin/healops-mcp",
+      "args": [],
+      "env": {
+        "HEALOPS_API_URL": "${HEALOPS_API_URL:-http://127.0.0.1:8088}",
+        "HEALOPS_AGENT_TOKEN": "${HEALOPS_AGENT_TOKEN}"
+      }
+    }
+  }
+}

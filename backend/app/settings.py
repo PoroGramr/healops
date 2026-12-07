@@ -6,6 +6,8 @@ class Settings(BaseSettings):
     healops_db_url: str = "sqlite:///./data/healops.db"
     healops_api_token: str = ""
     healops_worker_token: str = ""
+    # Optional third credential for the read-mostly MCP/agent API. Empty disables /api/agent.
+    healops_agent_token: str = ""
     healops_managed_containers: str = "healops-broken-app"
     healops_auto_restart: bool = False
     healops_auto_approve_names: str = ""
