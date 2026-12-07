@@ -2,7 +2,7 @@ import {afterEach,describe,it,expect,vi} from 'vitest'
 import {render,screen,cleanup,fireEvent} from '@testing-library/react'
 import {App} from './main'
 
-afterEach(()=>{cleanup();vi.unstubAllGlobals();sessionStorage.clear()})
+afterEach(()=>{cleanup();vi.unstubAllGlobals();vi.restoreAllMocks();sessionStorage.clear();localStorage.clear()})
 
 describe('dashboard',()=>{
  it('requires an administrator token before showing data',()=>{
@@ -18,6 +18,34 @@ describe('dashboard',()=>{
   }})))
   render(<App/>)
   expect(await screen.findByText('MONITOR ONLINE · AUTO-RESTART ARMED')).toBeTruthy()
+ })
+ it('switches the dashboard to Korean from Settings and remembers it',async()=>{
+  sessionStorage.setItem('healops-token','test-only')
+  vi.stubGlobal('fetch',vi.fn(async (path:string)=>({ok:true,json:async()=>{
+   if(path.endsWith('/dashboard'))return {total:1,healthy:1,unhealthy:0,monitor_online:true,open_incidents:0,recovered:0,failed:0}
+   if(path.endsWith('/settings'))return {managed_containers:['pw3-app'],auto_restart:false,restart_limit:2,llm_configured:false,github_connected:false,mode:'manual'}
+   return []
+  }})))
+  render(<App/>)
+  fireEvent.click(screen.getByRole('button',{name:/Settings/}))
+  fireEvent.click(screen.getByRole('button',{name:'한국어'}))
+  expect(await screen.findByText('모니터 온라인 · 읽기 전용')).toBeTruthy()
+  expect(screen.getByRole('button',{name:/개요/})).toBeTruthy()
+  expect(screen.getByText('자동 재시작')).toBeTruthy()
+  expect(screen.getAllByText('아니오').length).toBeGreaterThan(0)
+  expect(screen.getByRole('button',{name:'한국어'}).getAttribute('aria-pressed')).toBe('true')
+  expect(localStorage.getItem('healops-lang')).toBe('ko')
+  expect(document.documentElement.lang).toBe('ko')
+  cleanup();render(<App/>)
+  fireEvent.click(screen.getByRole('button',{name:/설정/}))
+  fireEvent.click(screen.getByRole('button',{name:'English'}))
+  expect(screen.getByRole('button',{name:/Overview/})).toBeTruthy()
+ })
+ it('uses Korean on the login screen for a Korean browser',()=>{
+  vi.spyOn(navigator,'language','get').mockReturnValue('ko-KR')
+  render(<App/>)
+  expect(screen.getByText('로컬 컨트롤 플레인에 연결')).toBeTruthy()
+  expect(screen.getByPlaceholderText('관리자 토큰')).toBeTruthy()
  })
  it('labels an AI agent approval request as a request, not an approval',async()=>{
   sessionStorage.setItem('healops-token','test-only')

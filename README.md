@@ -10,7 +10,7 @@ For an always-on PW3 monitor on a shared Docker host, use the separate socket-pr
 
 - Docker Events wakeup plus five-second reconciliation of an explicit container allowlist: status, exit codes, health checks and recent logs. Active incident deduplication and SQLite audit events.
 - LangGraph diagnosis subgraph with rules fallback; optional OpenAI-compatible LLM via `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`. The model never selects or executes commands.
-- React/Vite dark dashboard with authenticated live statistics, containers, incidents, AI findings, approval queue and runtime settings.
+- React/Vite dark dashboard with authenticated live statistics, containers, incidents, AI findings, approval queue and runtime settings. English/Korean UI, selectable in Settings (diagnoses, logs and audit details are shown as recorded).
 - Explicit administrator approval and an **additional default-off restart switch** before the worker can claim a structured Docker restart. Basic Docker health/stability verification.
 - Alembic schema, a local broken-app demo, automated Python/React tests and GitHub Actions CI.
 - Read-mostly [MCP server and operations skills](docs/mcp.md) for AI assistants: service health, incidents, redacted evidence and an approval *request* through a separate agent token. No Docker socket, shell or approval rights.
